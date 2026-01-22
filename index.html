@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waqt al-Madrasah - Sistem Kehadiran Guru</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- LANDING PAGE -->
+    <div class="landing-page" id="landingPage">
+        <div class="landing-content">
+            <div class="landing-logo">🏫</div>
+            <h1 class="landing-title">Waqt al-Madrasah</h1>
+            <p class="landing-subtitle">Sistem Pengurusan Kehadiran Guru yang Komprehensif</p>
+            
+            <p class="landing-description">
+                Platform digital lengkap untuk mengurus kehadiran guru dengan mudah dan efisien. 
+                Sediakan pelaporan automatik, pengesahan lokasi sebenar, dan analisis data untuk 
+                pentadbiran sekolah yang lebih baik.
+            </p>
+            
+            <div class="landing-buttons">
+                <button class="landing-btn landing-btn-primary" onclick="showAdminLogin()">
+                    <i>👨‍💼</i> Mod Pentadbir
+                </button>
+                <button class="landing-btn landing-btn-secondary" onclick="showGuruLogin()">
+                    <i>👩‍🏫</i> Mod Guru
+                </button>
+            </div>
+            
+            <div class="landing-features">
+                <div class="feature">
+                    <div class="feature-icon">📊</div>
+                    <h3>Analisis Data</h3>
+                    <p>Laporan lengkap dan statistik kehadiran dalam pelbagai format</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">📍</div>
+                    <h3>Pengesahan Lokasi</h3>
+                    <p>Sistem GPS mengesahkan lokasi sebenar guru di sekolah</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">📱</div>
+                    <h3>Mobile Friendly</h3>
+                    <p>Akses melalui desktop atau peranti mudah alih</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN LOGIN -->
+    <div class="centered-page-wrapper hidden" id="adminLoginPage">
+        <div class="container">
+            <h2 class="page-title">Log Masuk Pentadbir</h2>
+            <div class="form-group">
+                <label for="adminUsername">Username</label>
+                <input type="text" class="guru-input" id="adminUsername" placeholder="admin" value="admin">
+            </div>
+            <div class="form-group">
+                <label for="adminPassword">Kata Laluan</label>
+                <input type="password" class="guru-input" id="adminPassword" placeholder="admin123" value="admin123">
+            </div>
+            <button class="guru-button" onclick="adminLogin()"><i>🔑</i> Log Masuk</button>
+            <button class="guru-button guru-btn-secondary mt-2" onclick="backToLanding()"><i>↩️</i> Kembali</button>
+            <div class="message" id="adminLoginMsg"></div>
+        </div>
+    </div>
+
+    <!-- ADMIN DASHBOARD -->
+    <div class="admin-dashboard hidden" id="adminDashboard">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>🏫 Waqt al-Madrasah</h1>
+                    <p>Sistem Pentadbiran Kehadiran Guru</p>
+                </div>
+                <div class="admin-info">
+                    <div class="admin-name">
+                        <span id="currentAdmin">Pentadbir Utama</span>
+                        <small>Terakhir Login: <span id="lastLogin">-</span></small>
+                    </div>
+                    <button class="btn btn-logout" onclick="adminLogout()">🚪 Log Keluar</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-container">
+            <!-- Sidebar -->
+            <nav class="sidebar">
+                <div class="sidebar-section">
+                    <h3>📋 Menu Utama</h3>
+                    <ul class="sidebar-menu">
+                        <li><a href="#" class="active" onclick="showSection('dashboard')"><i>📊</i> Dashboard</a></li>
+                        <li><a href="#" onclick="showSection('teachers')"><i>👥</i> Senarai Guru</a></li>
+                        <li><a href="#" onclick="showSection('attendance')"><i>📅</i> Rekod Kehadiran</a></li>
+                        <li><a href="#" onclick="showSection('reports')"><i>📈</i> Laporan</a></li>
+                        <li><a href="#" onclick="showSection('settings')"><i>⚙️</i> Tetapan Sistem</a></li>
+                        <li><a href="#" onclick="showSection('notifications')"><i>🔔</i> Notifikasi</a></li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>⚡ Tindakan Pantas</h3>
+                    <button class="btn-quick" onclick="exportDailyReport()">
+                        <i>📥</i> Export Harian
+                    </button>
+                    <button class="btn-quick" onclick="exportMonthlyReport()">
+                        <i>📥</i> Export Bulanan
+                    </button>
+                    <button class="btn-quick" onclick="addNewTeacher()">
+                        <i>➕</i> Tambah Guru
+                    </button>
+                </div>
+
+                <div class="sidebar-footer">
+                    <p>📅 <span id="currentDate">-</span></p>
+                    <p>⏰ <span id="currentTime">-</span></p>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Dashboard Section -->
+                <section id="dashboard-section" class="content-section active">
+                    <div class="section-header">
+                        <h2><i>📊</i> Dashboard Pentadbir</h2>
+                        <button class="btn btn-refresh" onclick="refreshDashboard()">🔄 Muat Semula</button>
+                    </div>
+
+                    <!-- Statistics Cards -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">👥</div>
+                            <div class="stat-info">
+                                <h3>Jumlah Guru</h3>
+                                <div class="stat-number" id="totalTeachers">0</div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card stat-hadir">
+                            <div class="stat-icon">✅</div>
+                            <div class="stat-info">
+                                <h3>Hadir Hari Ini</h3>
+                                <div class="stat-number" id="presentToday">0</div>
+                                <div class="stat-percentage" id="presentPercentage">0%</div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card stat-lewat">
+                            <div class="stat-icon">⏰</div>
+                            <div class="stat-info">
+                                <h3>Lewat Hari Ini</h3>
+                                <div class="stat-number" id="lateToday">0</div>
+                                <div class="stat-percentage" id="latePercentage">0%</div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card stat-tidak-hadir">
+                            <div class="stat-icon">❌</div>
+                            <div class="stat-info">
+                                <h3>Tidak Hadir</h3>
+                                <div class="stat-number" id="absentToday">0</div>
+                                <div class="stat-percentage" id="absentPercentage">0%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Date Filters -->
+                    <div class="filter-box">
+                        <h3><i>📅</i> Tapisan Data</h3>
+                        <div class="filter-group">
+                            <div class="filter-item">
+                                <label for="filterDate">Tarikh</label>
+                                <input type="date" id="filterDate" value="">
+                            </div>
+                            <div class="filter-item">
+                                <label for="filterSchool">Sekolah</label>
+                                <select id="filterSchool">
+                                    <option value="">Semua Sekolah</option>
+                                    <option>Sekolah Agama Sungai Abong</option>
+                                    <option>Sekolah Rendah Arab Bersepadu</option>
+                                    <option>Sekolah Agama Parit Keroma</option>
+                                    <option>Pejabat Pendidikan Islam Daerah Muar</option>
+                                </select>
+                            </div>
+                            <div class="filter-item">
+                                <button class="btn btn-primary" onclick="loadDashboardData()">
+                                    <i>🔍</i> Tapis Data
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Today's Attendance Table -->
+                    <div class="table-card">
+                        <div class="table-header">
+                            <h3><i>📋</i> Kehadiran Hari Ini</h3>
+                            <span id="lastUpdate">Kemaskini Terakhir: -</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Nama Guru</th>
+                                        <th>Sekolah</th>
+                                        <th>Masa</th>
+                                        <th>Status</th>
+                                        <th>Catatan</th>
+                                        <th>Tindakan</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="attendanceTable">
+                                    <tr><td colspan="6" class="text-center">Memuatkan data...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Notifications Section -->
+                    <div class="table-card">
+                        <div class="table-header">
+                            <h3><i>🔔</i> Notifikasi Terkini</h3>
+                            <span id="notificationCount">0 notifikasi belum dibaca</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Masa</th>
+                                        <th>Guru</th>
+                                        <th>Jenis</th>
+                                        <th>Mesej</th>
+                                        <th>Tindakan</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="notificationsTable">
+                                    <tr><td colspan="5" class="text-center">Tiada notifikasi</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Teachers Section -->
+                <section id="teachers-section" class="content-section hidden">
+                    <div class="section-header">
+                        <h2><i>👥</i> Senarai Guru</h2>
+                        <div class="header-actions">
+                            <button class="btn btn-primary" onclick="addNewTeacher()">
+                                <i>➕</i> Tambah Guru
+                            </button>
+                            <button class="btn btn-success" onclick="exportTeacherList()">
+                                <i>📥</i> Export ke Excel
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Teacher Search -->
+                    <div class="search-box">
+                        <input type="text" id="searchTeacher" placeholder="Cari nama guru..." 
+                               onkeyup="searchTeachers()">
+                        <select id="filterSchoolTeachers" onchange="filterTeachersBySchool()">
+                            <option value="">Semua Sekolah</option>
+                            <option>Sekolah Agama Sungai Abong</option>
+                            <option>Sekolah Rendah Arab Bersepadu</option>
+                            <option>Sekolah Agama Parit Keroma</option>
+                            <option>Pejabat Pendidikan Islam Daerah Muar</option>
+                        </select>
+                    </div>
+
+                    <!-- Teachers Table -->
+                    <div class="table-card">
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>No.</th>
+                                        <th>Nama Guru</th>
+                                        <th>ID Guru</th>
+                                        <th>Sekolah</th>
+                                        <th>Jawatan</th>
+                                        <th>Status</th>
+                                        <th>Kehadiran Bulan Ini</th>
+                                        <th>Tindakan</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="teachersTable">
+                                    <tr><td colspan="8" class="text-center">Memuatkan senarai guru...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Attendance Records Section -->
+                <section id="attendance-section" class="content-section hidden">
+                    <div class="section-header">
+                        <h2><i>📅</i> Rekod Kehadiran Terperinci</h2>
+                        <div class="header-actions">
+                            <button class="btn btn-primary" onclick="exportAttendanceReport()">
+                                <i>📥</i> Export Rekod
+                            </button>
+                            <button class="btn btn-success" onclick="printAttendance()">
+                                <i>🖨️</i> Cetak
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Attendance Filters -->
+                    <div class="filter-box">
+                        <h3><i>🔍</i> Tapisan Rekod</h3>
+                        <div class="filter-group">
+                            <div class="filter-item">
+                                <label>Dari Tarikh</label>
+                                <input type="date" id="filterDateFrom" value="">
+                            </div>
+                            <div class="filter-item">
+                                <label>Hingga Tarikh</label>
+                                <input type="date" id="filterDateTo" value="">
+                            </div>
+                            <div class="filter-item">
+                                <label>Sekolah</label>
+                                <select id="filterAttendanceSchool">
+                                    <option value="">Semua Sekolah</option>
+                                    <option>Sekolah Agama Sungai Abong</option>
+                                    <option>Sekolah Rendah Arab Bersepadu</option>
+                                    <option>Sekolah Agama Parit Keroma</option>
+                                    <option>Pejabat Pendidikan Islam Daerah Muar</option>
+                                </select>
+                            </div>
+                            <div class="filter-item">
+                                <label>Status</label>
+                                <select id="filterStatus">
+                                    <option value="">Semua Status</option>
+                                    <option value="HADIR">Hadir</option>
+                                    <option value="LEWAT">Lewat</option>
+                                    <option value="TIDAK HADIR">Tidak Hadir</option>
+                                    <option value="CUTI">Cuti</option>
+                                </select>
+                            </div>
+                            <div class="filter-item">
+                                <button class="btn btn-primary" onclick="loadAttendanceRecords()">
+                                    <i>🔍</i> Tampilkan
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Attendance Table -->
+                    <div class="table-card">
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Tarikh</th>
+                                        <th>Nama Guru</th>
+                                        <th>Sekolah</th>
+                                        <th>Masa Catat</th>
+                                        <th>Masa Hadir</th>
+                                        <th>Status</th>
+                                        <th>Keterangan</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="attendanceRecordsTable">
+                                    <tr><td colspan="7" class="text-center">Pilih tarikh dan tekan 'Tampilkan'</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Reports Section -->
+                <section id="reports-section" class="content-section hidden">
+                    <div class="section-header">
+                        <h2><i>📈</i> Laporan dan Analisis</h2>
+                        <div class="header-actions">
+                            <button class="btn btn-success" onclick="exportCompleteReport()">
+                                <i>📥</i> Export Lengkap
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Report Type Selection -->
+                    <div class="report-type-grid">
+                        <div class="report-card" onclick="generateDailyReport()">
+                            <div class="report-icon">📅</div>
+                            <h3>Laporan Harian</h3>
+                            <p>Ringkasan kehadiran harian</p>
+                        </div>
+
+                        <div class="report-card" onclick="generateMonthlyReport()">
+                            <div class="report-icon">📆</div>
+                            <h3>Laporan Bulanan</h3>
+                            <p>Analisis prestasi bulanan</p>
+                        </div>
+
+                        <div class="report-card" onclick="generateSchoolReport()">
+                            <div class="report-icon">🏫</div>
+                            <h3>Laporan Sekolah</h3>
+                            <p>Rekod setiap sekolah</p>
+                        </div>
+
+                        <div class="report-card" onclick="generateTeacherReport()">
+                            <div class="report-icon">👤</div>
+                            <h3>Laporan Individu</h3>
+                            <p>Prestasi guru individu</p>
+                        </div>
+                    </div>
+
+                    <!-- Report Display Area -->
+                    <div class="table-card">
+                        <div class="table-header">
+                            <h3 id="reportTitle">Pilih Jenis Laporan</h3>
+                            <button class="btn btn-primary" onclick="exportCurrentReport()" id="exportReportBtn" style="display:none;">
+                                <i>📥</i> Export Laporan Ini
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <div id="reportContent">
+                                <p class="text-center">Pilih jenis laporan dari atas untuk dipaparkan</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Settings Section -->
+                <section id="settings-section" class="content-section hidden">
+                    <div class="section-header">
+                        <h2><i>⚙️</i> Tetapan Sistem</h2>
+                    </div>
+                    
+                    <div class="table-card">
+                        <div style="padding: 2rem;">
+                            <div class="form-group">
+                                <label for="schoolTime">Masa Mulai Sekolah</label>
+                                <input type="time" id="schoolTime" value="07:30">
+                            </div>
+                            <div class="form-group">
+                                <label for="lateThreshold">Ambang Lewat (minit)</label>
+                                <input type="number" id="lateThreshold" value="15" min="1" max="60">
+                            </div>
+                            <div class="form-group">
+                                <label for="notificationEmail">Emel Notifikasi</label>
+                                <input type="email" id="notificationEmail" value="admin@sekolah.edu">
+                            </div>
+                            <button class="btn btn-success" onclick="saveSettings()"><i>💾</i> Simpan Tetapan</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Notifications Management Section -->
+                <section id="notifications-section" class="content-section hidden">
+                    <div class="section-header">
+                        <h2><i>🔔</i> Pengurusan Notifikasi</h2>
+                        <button class="btn btn-primary" onclick="markAllNotificationsAsRead()"><i>📧</i> Tandai Semua Sudah Dibaca</button>
+                    </div>
+                    
+                    <div class="table-card">
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Status</th>
+                                        <th>Masa</th>
+                                        <th>Guru</th>
+                                        <th>Jenis</th>
+                                        <th>Mesej</th>
+                                        <th>Tindakan</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="allNotificationsTable">
+                                    <tr><td colspan="6" class="text-center">Tiada notifikasi</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Add Teacher Modal -->
+    <div id="addTeacherModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i>➕</i> Tambah Guru Baru</h3>
+                <button class="close-btn" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="newTeacherName">Nama Penuh</label>
+                    <input type="text" id="newTeacherName" placeholder="Contoh: Ahmad bin Ismail">
+                </div>
+                <div class="form-group">
+                    <label for="newTeacherId">ID Guru</label>
+                    <input type="text" id="newTeacherId" placeholder="Contoh: GUR001">
+                </div>
+                <div class="form-group">
+                    <label for="newTeacherSchool">Sekolah</label>
+                    <select id="newTeacherSchool">
+                        <option value="">Pilih Sekolah</option>
+                        <option>Sekolah Agama Sungai Abong</option>
+                        <option>Sekolah Rendah Arab Bersepadu</option>
+                        <option>Sekolah Agama Parit Keroma</option>
+                        <option>Pejabat Pendidikan Islam Daerah Muar</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="newTeacherPosition">Jawatan</label>
+                    <select id="newTeacherPosition">
+                        <option value="Guru">Guru</option>
+                        <option value="Guru Kanan">Guru Kanan</option>
+                        <option value="Ketua Panitia">Ketua Panitia</option>
+                        <option value="Penolong Kanan">Penolong Kanan</option>
+                        <option value="Guru Besar">Guru Besar</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="newTeacherEmail">Email</label>
+                    <input type="email" id="newTeacherEmail" placeholder="nama@sekolah.edu.my">
+                </div>
+                <div class="form-group">
+                    <label for="newTeacherPhone">No. Telefon</label>
+                    <input type="tel" id="newTeacherPhone" placeholder="012-345 6789">
+                </div>
+                <div class="form-buttons">
+                    <button class="btn btn-secondary" onclick="closeModal()">Batal</button>
+                    <button class="btn btn-primary" onclick="saveNewTeacher()">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teacher Details Modal -->
+    <div id="teacherDetailsModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i>👤</i> Butiran Guru</h3>
+                <button class="close-btn" onclick="closeTeacherDetailsModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div id="teacherModalContent">
+                    <!-- Content will be loaded dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Details Modal -->
+    <div id="notificationDetailsModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i>🔔</i> Butiran Notifikasi</h3>
+                <button class="close-btn" onclick="closeNotificationModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div id="notificationModalContent">
+                    <!-- Content will be loaded dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GURU DASHBOARD -->
+    <div class="guru-dashboard hidden" id="guruDashboard">
+        <!-- NAVBAR -->
+        <div class="navbar" id="navbar">
+            <h1>Waqt al-Madrasah</h1>
+            <div class="profile">
+                <div class="profile-info" onclick="toggleMenu()">
+                    <img id="profilePicSmall" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" class="profile-pic-small">
+                    <span id="userName">Guru</span>
+                    <span class="menu-icon">▾</span>
+                </div>
+            </div>
+            <div class="dropdown" id="dropdownMenu">
+                <button onclick="openAccount()"><i>👤</i> Akaun</button>
+                <button onclick="showHistory()"><i>📊</i> Sejarah Kehadiran</button>
+                <button onclick="showAllUsers()"><i>📋</i> Senarai Guru</button>
+                <button onclick="showChangePassword()"><i>🔐</i> Tukar Kata Laluan</button>
+                <button onclick="guruLogout()"><i>🚪</i> Log Keluar</button>
+            </div>
+        </div>
+
+        <!-- GURU PAGES CONTAINER -->
+        <div id="guruPagesContainer" class="guru-pages-wrapper">
+            <!-- LOGIN PAGE -->
+            <div class="container hidden" id="loginPage">
+                <h2 class="page-title">Waqt al-Madrasah - Log Masuk</h2>
+                <div class="form-group">
+                    <label for="loginUsername">Username</label>
+                    <input type="text" class="guru-input" id="loginUsername" placeholder="Masukkan username anda">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Kata Laluan</label>
+                    <input type="password" class="guru-input" id="loginPassword" placeholder="Masukkan kata laluan anda">
+                </div>
+                <button class="guru-button" onclick="guruLogin()"><i>🔑</i> Log Masuk</button>
+                <p class="text-center mt-2" style="font-size:0.9rem;">
+                    Belum ada akaun? <a href="#" onclick="showRegister()" style="color:var(--primary-color);">Daftar Sekarang</a>
+                </p>
+                <div style="margin-top: 10px;">
+                    <p class="text-center" style="font-size: 0.9rem;"> Lupa kata laluan? 
+                        <a href="#" onclick="showForgotPassword()" style="color:var(--primary-color);">Reset Kata Laluan</a>
+                    </p>
+                </div>
+                <div class="message" id="loginMsg"></div>
+            </div>
+
+            <!-- FORGOT PASSWORD PAGE -->
+            <div class="reset-container hidden" id="forgotPasswordPage">
+                <h2 class="reset-title">Lupa Kata Laluan</h2>
+                <div class="reset-instructions">
+                    <p><strong>📧 Arahan:</strong> Masukkan username anda. Sistem akan menjana kod reset yang sah selama 15 minit.</p>
+                </div>
+                <div class="form-group">
+                    <label for="forgotUsername">Username</label>
+                    <input type="text" class="guru-input" id="forgotUsername" placeholder="Masukkan username anda">
+                </div>
+                <button class="guru-button" onclick="sendResetCode()"><i>📧</i> Hantar Kod Reset</button>
+                <button class="guru-button guru-btn-secondary mt-1" onclick="showLogin()"><i>↩️</i> Kembali ke Log Masuk</button>
+                <div class="message" id="forgotMsg"></div>
+            </div>
+
+            <!-- RESET PASSWORD PAGE -->
+            <div class="reset-container hidden" id="resetPasswordPage">
+                <h2 class="reset-title">Tetapkan Semula Kata Laluan</h2>
+                <div class="form-group">
+                    <label for="resetCode">Kod Reset (6 digit)</label>
+                    <input type="text" class="guru-input" id="resetCode" placeholder="Masukkan kod 6 digit" maxlength="6">
+                </div>
+                <div class="form-group">
+                    <label for="newPassword">Kata Laluan Baru</label>
+                    <input type="password" class="guru-input" id="newPassword" placeholder="Buat kata laluan baru" onkeyup="checkPasswordStrength(this.value, 'resetPasswordStrength')">
+                    <div id="resetPasswordStrength" class="password-strength"></div>
+                </div>
+                <div class="form-group">
+                    <label for="confirmNewPassword">Sahkan Kata Laluan Baru</label>
+                    <input type="password" class="guru-input" id="confirmNewPassword" placeholder="Masukkan semula kata laluan baru">
+                </div>
+                <div class="timer" id="resetTimer">Kod sah selama: <span id="timeRemaining">15:00</span></div>
+                <button class="guru-button" onclick="resetPassword()"><i>🔐</i> Tetapkan Kata Laluan</button>
+                <button class="guru-button guru-btn-secondary mt-1" onclick="showForgotPassword()"><i>↩️</i> Kembali</button>
+                <div class="message" id="resetMsg"></div>
+            </div>
+
+            <!-- REGISTER PAGE -->
+            <div class="container hidden" id="registerPage">
+                <h2 class="page-title">Daftar Akaun Guru</h2>
+                <div class="form-group">
+                    <label for="registerName">Nama Penuh</label>
+                    <input type="text" class="guru-input" id="registerName" placeholder="Masukkan nama penuh anda">
+                </div>
+                <div class="form-group">
+                    <label for="registerUsername">Username</label>
+                    <input type="text" class="guru-input" id="registerUsername" placeholder="Buat username unik">
+                    <small style="font-size: 0.8rem; color: var(--gray-color);">Username akan digunakan untuk log masuk</small>
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">Email</label>
+                    <input type="email" class="guru-input" id="registerEmail" placeholder="contoh@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="registerSchool">Sekolah</label>
+                    <select class="guru-select" id="registerSchool">
+                        <option value="">Pilih Sekolah</option>
+                        <option>Sekolah Agama Sungai Abong</option>
+                        <option>Sekolah Rendah Arab Bersepadu</option>
+                        <option>Sekolah Agama Parit Keroma</option>
+                        <option>Pejabat Pendidikan Islam Daerah Muar</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Kata Laluan</label>
+                    <input type="password" class="guru-input" id="registerPassword" placeholder="Buat kata laluan" onkeyup="checkPasswordStrength(this.value)">
+                    <div id="passwordStrength" class="password-strength"></div>
+                    <small style="font-size: 0.8rem; color: var(--gray-color);">Kata laluan mesti mengandungi sekurang-kurangnya 6 aksara</small>
+                </div>
+                <div class="form-group">
+                    <label for="registerConfirm">Sahkan Kata Laluan</label>
+                    <input type="password" class="guru-input" id="registerConfirm" placeholder="Masukkan semula kata laluan">
+                </div>
+                <button class="guru-button" onclick="register()"><i>📝</i> Daftar</button>
+                <button class="guru-button guru-btn-secondary mt-1" onclick="showLogin()"><i>↩️</i> Kembali ke Log Masuk</button>
+                <div class="message" id="registerMsg"></div>
+            </div>
+
+            <!-- CHANGE PASSWORD PAGE -->
+            <div class="container hidden" id="changePasswordPage">
+                <h2 class="page-title">Tukar Kata Laluan</h2>
+                <div class="form-group">
+                    <label for="currentPassword">Kata Laluan Semasa</label>
+                    <input type="password" class="guru-input" id="currentPassword" placeholder="Masukkan kata laluan semasa">
+                </div>
+                <div class="form-group">
+                    <label for="newPasswordAccount">Kata Laluan Baru</label>
+                    <input type="password" class="guru-input" id="newPasswordAccount" placeholder="Buat kata laluan baru" onkeyup="checkPasswordStrength(this.value, 'changePasswordStrength')">
+                    <div id="changePasswordStrength" class="password-strength"></div>
+                </div>
+                <div class="form-group">
+                    <label for="confirmNewPasswordAccount">Sahkan Kata Laluan Baru</label>
+                    <input type="password" class="guru-input" id="confirmNewPasswordAccount" placeholder="Masukkan semula kata laluan baru">
+                </div>
+                <button class="guru-button" onclick="changePassword()"><i>🔐</i> Tukar Kata Laluan</button>
+                <button class="guru-button guru-btn-secondary mt-1" onclick="backToAttendance()"><i>↩️</i> Kembali</button>
+                <div class="message" id="changePasswordMsg"></div>
+            </div>
+
+            <!-- ATTENDANCE PAGE -->
+            <div class="container hidden" id="attendancePage">
+                <h2 class="page-title">Rekod Kehadiran</h2>
+                <p id="welcomeText" class="text-center mb-2"></p>
+                
+                <!-- Location Information -->
+                <div class="location-container">
+                    <h3 style="margin-bottom: 10px; color: var(--primary-color);">Pengesahan Lokasi</h3>
+                    <div class="location-info">
+                        <p><strong>Sekolah:</strong> <span id="schoolName"></span></p>
+                        <p><strong>Lokasi Sekolah:</strong> <span id="schoolLocation"></span></p>
+                        <p><strong>Status Lokasi:</strong> 
+                            <span id="locationStatus" class="location-status checking">Mengesahkan...</span>
+                        </p>
+                        <p><strong>Koordinat Anda:</strong> <span id="userCoordinates">Mendapatkan lokasi...</span></p>
+                        <p><strong>Jarak dari Sekolah:</strong> <span id="distanceFromSchool">Mengira...</span></p>
+                    </div>
+                    <button onclick="getLocation()" class="guru-button guru-btn-secondary mt-1" style="padding: 8px 12px; font-size: 0.85rem;">
+                        <i>📍</i> Dapatkan Lokasi Semula
+                    </button>
+                </div>
+                
+                <div class="attendance-status">
+                    <div class="status-card hadir" onclick="markAttendance('HADIR')">
+                        <i>✅</i> Tanda Hadir
+                    </div>
+                    <div class="status-card tidak-hadir" onclick="markAttendance('TIDAK HADIR')">
+                        <i>❌</i> Tanda Tidak Hadir
+                    </div>
+                    <div class="status-card absent" onclick="showAbsentForm()">
+                        <i>📄</i> Permohonan Ketidakhadiran
+                    </div>
+                </div>
+                
+                <div id="lateReasonContainer" class="hidden mt-2">
+                    <div class="form-group">
+                        <label for="registerLewat">Sebab Lewat</label>
+                        <input type="text" class="guru-input" id="registerLewat" placeholder="Sebab Lewat (contoh: trafik, mesyuarat, dll)">
+                    </div>
+                    <button onclick="submitLateReason()" class="guru-button guru-btn-warning"><i>📤</i> Hantar Sebab</button>
+                </div>
+                
+                <div class="message" id="attendanceMsg"></div>
+            </div>
+
+            <!-- ABSENT FORM -->
+            <div class="container hidden" id="absentForm">
+                <h2 class="page-title">Permohonan Ketidakhadiran</h2>
+                <div class="form-group">
+                    <label for="reason">Sebab Ketidakhadiran</label>
+                    <textarea class="guru-textarea" id="reason" placeholder="Sila nyatakan sebab ketidakhadiran anda" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="document">Muat Naik Dokumen (JPEG/PNG)</label>
+                    <input type="file" class="guru-input" id="document" accept=".jpg,.jpeg,.png">
+                </div>
+                <button onclick="submitAbsent()" class="guru-button guru-btn-warning"><i>📤</i> Hantar</button>
+                <button onclick="backToAttendance()" class="guru-button guru-btn-secondary mt-1"><i>↩️</i> Kembali</button>
+                <div class="message" id="absentMsg"></div>
+            </div>
+
+            <!-- ACCOUNT PAGE -->
+            <div class="container hidden" id="accountPage">
+                <h2 class="page-title">Profil Akaun</h2>
+                <img id="profilePic" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" class="profile-pic">
+                
+                <div class="form-group">
+                    <label for="uploadPic">Tukar Gambar Profil</label>
+                    <input type="file" class="guru-input" id="uploadPic" accept="image/*" onchange="changeProfilePic()">
+                </div>
+                
+                <div class="form-group">
+                    <label for="accountName">Nama</label>
+                    <input type="text" class="guru-input" id="accountName" disabled>
+                </div>
+                
+                <div class="form-group">
+                    <label for="accountUsername">Username</label>
+                    <input type="text" class="guru-input" id="accountUsername" disabled>
+                </div>
+                
+                <div class="form-group">
+                    <label for="accountSchool">Sekolah</label>
+                    <input type="text" class="guru-input" id="accountSchool" disabled>
+                </div>
+                
+                <button onclick="backToAttendance()" class="guru-button guru-btn-secondary"><i>↩️</i> Kembali</button>
+            </div>
+
+            <!-- HISTORY PAGE -->
+            <div class="container hidden" id="historyPage">
+                <h2 class="page-title">Sejarah Kehadiran</h2>
+                
+                <div class="history-container">
+                    <h3 class="history-title">Rekod Bulan Ini</h3>
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Tarikh</th>
+                                <th>Status</th>
+                                <th>Masa</th>
+                                <th>Lokasi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                            <!-- Data akan diisi secara dinamik -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <button onclick="backToAttendance()" class="guru-button guru-btn-secondary mt-2"><i>↩️</i> Kembali</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
